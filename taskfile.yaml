@@ -1,0 +1,15 @@
+version: "3"
+
+interval: 500ms
+
+tasks:
+  clean:
+    cmds:
+      - rm -rf bin/*
+
+  default:
+    watch: true
+    sources:
+      - "**/*.go"
+    cmds:
+      - go build -o bin/media-server cmd/main.go && ./bin/media-server --media-configuration-file=media.yaml
