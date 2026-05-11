@@ -1,15 +1,21 @@
 version: "3"
 
+dotenv: [".env"]
 interval: 500ms
 
 tasks:
+  default:
+    cmds:
+      - go tool gotestsum
+
   clean:
     cmds:
+      - rm -rf .task
       - rm -rf bin/*
 
-  default:
+  run:
     watch: true
     sources:
       - "**/*.go"
     cmds:
-      - go build -o bin/media-server cmd/main.go && ./bin/media-server --media-configuration-file=media.yaml
+      - go build -o bin/media-server cmd/main.go && ./bin/media-server --movie-directory={{ .MOVIE_DIRECTORY }}

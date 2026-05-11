@@ -1,11 +1,11 @@
 package models
 
 type TMDBMovieResult struct {
-	Page    int32             `json:"page"`
-	Results []TMDBMovieDetail `json:"results"`
+	Page    int32       `json:"page"`
+	Results []TMDBMovie `json:"results"`
 }
 
-type TMDBMovieDetail struct {
+type TMDBMovie struct {
 	PosterPath       string  `json:"poster_path,omitempty"`
 	Adult            bool    `json:"adult,omitempty"`
 	Overview         string  `json:"overview,omitempty"`
@@ -20,4 +20,13 @@ type TMDBMovieDetail struct {
 	VoteCount        int32   `json:"vote_count,omitempty"`
 	Vote             bool    `json:"vote,omitempty"`
 	VoteAverage      float32 `json:"vote_average,omitempty"`
+}
+
+type TMDBGenreResult struct {
+	Genres []TMDBGenre `json:"genres,omitempty"`
+}
+
+type TMDBGenre struct {
+	ID   int32  `json:"id,omitempty"`
+	Name string `json:"name"`
 }

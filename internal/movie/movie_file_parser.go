@@ -1,40 +1,37 @@
-package service
+package movie
 
 import (
 	"errors"
 	"strings"
+
+	"nsapkota.dev/media-server/internal/models"
 )
 
 var (
 	ErrParsingFileName = errors.New("failed to parse file name")
 )
 
-type ParsedMovieFileName struct {
-	Title string
-	Year  string
+type MovieFileParser struct {
 }
 
-type MovieFileNameParser struct {
+func NewMovieFileParser() *MovieFileParser {
+	return &MovieFileParser{}
 }
 
-func NewMovieFileParser() *MovieFileNameParser {
-	return &MovieFileNameParser{}
-}
-
-func (m *MovieFileNameParser) Parse(
+func (m *MovieFileParser) Parse(
 	name string,
-) (ParsedMovieFileName, error) {
+) (models.ParsedMovieFile, error) {
 	title, err := getTitle(name)
 	if err != nil {
-		return ParsedMovieFileName{}, err
+		return models.ParsedMovieFile{}, err
 	}
 
 	year, err := getYear(name)
 	if err != nil {
-		return ParsedMovieFileName{}, err
+		return models.ParsedMovieFile{}, err
 	}
 
-	return ParsedMovieFileName{Title: title, Year: year}, nil
+	return models.ParsedMovieFile{Title: title, Year: year}, nil
 }
 
 func getTitle(

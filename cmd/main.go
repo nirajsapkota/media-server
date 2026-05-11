@@ -2,22 +2,25 @@ package main
 
 import (
 	"context"
+	"flag"
+	"fmt"
 	"log"
 
 	"github.com/joho/godotenv"
-	service "nsapkota.dev/media-server/pkg"
+	service "nsapkota.dev/media-server/internal"
 )
 
 func main() {
 	ctx := context.Background()
 	dotenv()
 
-	opts := getCLIOpts()
-	mediaServer, err := service.CreateProductionMediaServer(opts.MediaConfig)
+	movieDirectory := getMovieDirectory()
+	mediaServer, err := service.CreateProductionMediaServer(ctx, movieDirectory)
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	fmt.Printf("Server is listening on :8080")
 	if err := mediaServer.Start(ctx); err != nil {
 		log.Fatal(err)
 	}
@@ -30,10 +33,9 @@ func dotenv() {
 	}
 }
 
-func getCLIOpts() *service.CLIOptions {
-	opts, err := service.NewCLIParser().Parse()
-	if err != nil {
-		log.Fatal(err)
-	}
-	return opts
+func getMovieDirectory() string {
+	var movieDirectory string
+	flag.StringVar(&movieDirectory, "movie-directory", "", "The directory to load movies from")
+	flag.Parse()
+	return movieDirectory
 }

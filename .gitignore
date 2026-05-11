@@ -1,4 +1,4 @@
-bin/
-.env
 .cache
-media.yaml
+.task
+.env
+bin
