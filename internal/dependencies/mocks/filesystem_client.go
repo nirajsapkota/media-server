@@ -73,21 +73,21 @@ func (f *FilesystemClient) SetListFilesErr(
 	f.errors[path] = err
 }
 
-func (f *FilesystemClient) ReadFile(
-	path string,
+func (f *FilesystemClient) Read(
+	key string,
 ) ([]byte, error) {
-	bytes, ok := f.files[path]
+	bytes, ok := f.files[key]
 	if !ok {
 		return nil, os.ErrNotExist
 	}
 	return bytes, nil
 }
 
-func (f *FilesystemClient) WriteFile(
-	path string,
+func (f *FilesystemClient) Write(
+	key string,
 	data []byte,
 ) error {
-	f.files[path] = data
+	f.files[key] = data
 	return nil
 }
 
