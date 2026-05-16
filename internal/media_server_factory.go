@@ -10,7 +10,7 @@ import (
 
 type MediaServerDependencies struct {
 	movieLibraryReader dependencies.MovieLibraryReader
-	movieCacheStore    dependencies.MovieCacheStore
+	filesystemCache    dependencies.FilesystemCache
 	tmdbMovieClient    dependencies.TMDBMovieClient
 	tmdbGenreClient    dependencies.TMDBGenreClient
 }
@@ -27,7 +27,7 @@ func createMediaServerDependencies() *MediaServerDependencies {
 	filesystemClient := dependencies.NewFilesystemClientImpl()
 	return &MediaServerDependencies{
 		movieLibraryReader: filesystemClient,
-		movieCacheStore:    filesystemClient,
+		filesystemCache:    filesystemClient,
 		tmdbMovieClient:    dependencies.NewTMDBMovieClientImpl(),
 		tmdbGenreClient:    dependencies.NewTMDBGenreClientImpl(),
 	}
@@ -57,9 +57,8 @@ func createMovieService(
 	movieFileNameParser := movie.NewMovieFileParser()
 	movieIndexer := movie.NewMovieIndexer(mediaServerDependencies.movieLibraryReader, movieFileNameParser)
 	tmdbMovieClientRateLimiter := rate.NewLimiter(rate.Limit(25), 50)
-	tmdbMovieClient := movie.NewTMDBMovieService(tmdbMovieClientRateLimiter, mediaServerDependencies.tmdbMovieClient)
-	cachingTMDBMovieClient := movie.NewCachingTMDBMovieClient(mediaServerDependencies.movieCacheStore, tmdbMovieClient)
-	movieEnricher := movie.NewMovieEnricher(cachingTMDBMovieClient, tmdbGenreClient)
+	tmdbMovieClient := movie.NewTMDBMovieService(tmdbMovieClientRateLimiter, mediaServerDependencies.filesystemCache, mediaServerDependencies.tmdbMovieClient)
+	movieEnricher := movie.NewMovieEnricher(tmdbMovieClient, tmdbGenreClient)
 	movieCatalog, err := movie.NewMovieCatalog(ctx, movieDirectory, movieIndexer, movieEnricher)
 	if err != nil {
 		return nil, err

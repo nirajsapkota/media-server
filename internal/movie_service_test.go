@@ -51,7 +51,7 @@ func (s *MovieServiceTestSuite) createMovieServiceWithMockDeps(
 ) (*movie.MovieService, error) {
 	return createMovieService(s.ctx, &MediaServerDependencies{
 		movieLibraryReader: s.mockFilesystemClient,
-		movieCacheStore:    s.mockFilesystemClient,
+		filesystemCache:    s.mockFilesystemClient,
 		tmdbMovieClient:    s.mockTMDBMovieClient,
 		tmdbGenreClient:    s.mockTMDBGenreClient,
 	}, movieLibraryDirectory)
@@ -122,7 +122,7 @@ func (s *MovieServiceTestSuite) TestCreateMovieServiceWritesTMDBSearchResultToCa
 
 func (s *MovieServiceTestSuite) TestCreateMovieServiceReturnsErrorWhenCachedTMDBSearchResultCannotBeDecoded() {
 	s.mockFilesystemClient.PutFile("movies/Movie (2000)/Movie (2000).mov")
-	s.Require().NoError(s.mockFilesystemClient.WriteFile(".cache/tmdb/Movie (2000).json", []byte("not-json")))
+	s.Require().NoError(s.mockFilesystemClient.Write(".cache/tmdb/Movie (2000).json", []byte("not-json")))
 
 	_, err := s.createMovieServiceWithMockDeps("movies")
 	s.Require().Error(err)
@@ -407,7 +407,7 @@ func (s *MovieServiceTestSuite) TestGetMoviesUsesCachedTMDBSearchResultWhenAvail
 		Build()
 	cachedMovieBytes, err := json.Marshal(cachedMovie)
 	s.Require().NoError(err)
-	s.Require().NoError(s.mockFilesystemClient.WriteFile(".cache/tmdb/Movie (2000).json", cachedMovieBytes))
+	s.Require().NoError(s.mockFilesystemClient.Write(".cache/tmdb/Movie (2000).json", cachedMovieBytes))
 
 	movies, err := s.invokeGetMovies("movies")
 	s.Require().NoError(err)

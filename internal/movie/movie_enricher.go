@@ -8,12 +8,12 @@ import (
 )
 
 type MovieEnricher struct {
-	tmdbMovieService *CachingTMDBMovieService
+	tmdbMovieService *TMDBMovieService
 	tmdbGenreService *TMDBGenreService
 }
 
 func NewMovieEnricher(
-	tmdbMovieService *CachingTMDBMovieService,
+	tmdbMovieService *TMDBMovieService,
 	tmdbGenreService *TMDBGenreService,
 ) *MovieEnricher {
 	return &MovieEnricher{

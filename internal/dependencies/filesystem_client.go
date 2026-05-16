@@ -11,10 +11,10 @@ type MovieLibraryReader interface {
 	ListFiles(path string) ([]string, error)
 }
 
-type MovieCacheStore interface {
-	ReadFile(path string) ([]byte, error)
+type FilesystemCache interface {
+	Read(key string) ([]byte, error)
 
-	WriteFile(path string, data []byte) error
+	Write(key string, data []byte) error
 }
 
 type FilesystemClientImpl struct{}
@@ -57,19 +57,19 @@ func (f *FilesystemClientImpl) ListFiles(
 	return files, nil
 }
 
-func (f *FilesystemClientImpl) ReadFile(
-	path string,
+func (f *FilesystemClientImpl) Read(
+	key string,
 ) ([]byte, error) {
-	return os.ReadFile(path)
+	return os.ReadFile(key)
 }
 
-func (f *FilesystemClientImpl) WriteFile(
-	path string,
+func (f *FilesystemClientImpl) Write(
+	key string,
 	data []byte,
 ) error {
-	err := os.MkdirAll(filepath.Dir(path), 0755)
+	err := os.MkdirAll(filepath.Dir(key), 0755)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0644)
+	return os.WriteFile(key, data, 0644)
 }
